@@ -1,0 +1,34 @@
+pipeline {
+    agent any
+    
+    environment {
+        GIT_CREDENTIALS = 'git_token'
+        GIT_REPO_URL = 'https://github.com/bavanisa/Repository02.git'
+        GIT_BRANCH = 'main'
+    }
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: "${GIT_BRANCH}",
+                    url: "${GIT_REPO_URL}",
+                    credentialsId: "${GIT_CREDENTIALS}"
+            }
+        }
+        
+        stage('Build and Test') {
+            steps {
+                dir('amazonautomation') {
+                    sh 'mvn clean test'
+                }
+            }
+        }
+    }
+    
+    post {
+        always {
+            cleanWs()
+        }
+    }
+}
+
